@@ -4,15 +4,15 @@ storage:
   dataRoot: data
 category: AI
 name: NotebookLM Browser
-version: 0.1.1
+version: 0.1.2
 tagline: Open NotebookLM in a browser running on Umbrel.
 description: >-
   An unofficial personal Umbrel app that runs Chromium on the Umbrel machine
   and streams the real NotebookLM site to a phone or tablet. Google sign-in and
   the persistent browser profile stay on Umbrel. Not affiliated with Google.
 releaseNotes: >-
-  Run Chromium with --no-sandbox inside the unprivileged Docker container so it
-  starts cleanly under Umbrel's default container security policy.
+  Authenticate VNC WebSocket connections with the per-session token so the
+  remote screen connects reliably behind Umbrel's app proxy.
 developer: Independent community project
 website: https://notebooklm.google.com/
 dependencies: []

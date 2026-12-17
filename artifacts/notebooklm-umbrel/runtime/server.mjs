@@ -213,42 +213,29 @@ websocketProxy.on('error', (_error, _req, socket) => {
 });
 
 server.on('upgrade', (req, socket, head) => {
-  let pathname = '';
+  let parsedUrl;
   try {
-    pathname = new URL(req.url || '/', 'http://localhost').pathname;
+    parsedUrl = new URL(req.url || '/', 'http://localhost');
   } catch {
     socket.destroy();
     return;
   }
 
-  const origin = req.headers.origin;
-  const forwardedHost = req.headers['x-forwarded-host'];
-  const forwardedHostValue = Array.isArray(forwardedHost)
-    ? forwardedHost[0]
-    : forwardedHost || req.headers.host;
-  const requestHost = typeof forwardedHostValue === 'string'
-    ? forwardedHostValue.split(',')[0].trim()
-    : undefined;
-  let sameOrigin = false;
-  if (typeof origin === 'string' && typeof requestHost === 'string') {
-    try {
-      sameOrigin = new URL(origin).host.toLowerCase() === requestHost.toLowerCase();
-    } catch {
-      sameOrigin = false;
-    }
-  }
+  const pathname = parsedUrl.pathname;
+  const sessionToken = parsedUrl.searchParams.get('token');
 
   if (
     pathname !== '/_notebooklm/websockify' ||
     browserDisabled ||
     browserError ||
-    (!browserDisabled && !sameOrigin)
+    !tokenMatches(sessionToken)
   ) {
     socket.write('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n');
     socket.destroy();
     return;
   }
 
+  req.url = '/_notebooklm/websockify';
   websocketProxy.ws(req, socket, head, { target: vncProxyTarget });
 });
 

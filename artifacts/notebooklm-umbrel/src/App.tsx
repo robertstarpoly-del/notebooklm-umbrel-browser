@@ -21,9 +21,10 @@ const basePath = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 const endpoint = (path: string) => new URL(`${basePath}${path}`, window.location.origin).toString();
-const socketEndpoint = () => {
+const socketEndpoint = (token: string) => {
   const url = new URL(`${basePath}_notebooklm/websockify`, window.location.href);
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+  url.searchParams.set('token', token);
   return url.toString();
 };
 
@@ -94,10 +95,10 @@ function App() {
     let client: RfbClient;
     try {
       setRfbStatus('connecting');
-      client = new RFB(screenRef.current, socketEndpoint());
+      client = new RFB(screenRef.current, socketEndpoint(session.csrfToken));
       rfbRef.current = client;
       client.scaleViewport = true;
-      client.resizeSession = true;
+      client.resizeSession = false;
       client.clipViewport = false;
       client.showDotCursor = true;
       const onConnect = () => setRfbStatus('connected');
@@ -120,7 +121,7 @@ function App() {
       setRfbStatus('error');
       return;
     }
-  }, [session?.status, retryKey]);
+  }, [session?.status, session?.csrfToken, retryKey]);
 
   const runTabAction = async (tab: RemoteTab, action: 'activate' | 'close') => {
     if (busyTab) return;
