@@ -5,7 +5,7 @@ services:
       APP_PORT: 3000
 
   web:
-    image: ghcr.io/robertstarpoly-del/notebooklm-umbrel-browser:0.1.1@sha256:c620b515721287fc7f9f230e024108c33ec2db95050f4fc35d073172f1deaea2
+    image: ghcr.io/robertstarpoly-del/notebooklm-umbrel-browser:0.1.2@sha256:6e9b658f8b7b5a1e72510329faa9b52f49685bbdc594948a33c360e09a814af9
     restart: unless-stopped
     stop_grace_period: 30s
     shm_size: "1gb"
