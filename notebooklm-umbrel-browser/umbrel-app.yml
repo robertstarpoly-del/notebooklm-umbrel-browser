@@ -1,0 +1,27 @@
+manifestVersion: 1
+id: notebooklm-umbrel-browser
+storage:
+  dataRoot: data
+category: AI
+name: NotebookLM Browser
+version: 0.1.0
+tagline: Open NotebookLM in a browser running on Umbrel.
+description: >-
+  An unofficial personal Umbrel app that runs Chromium on the Umbrel machine
+  and streams the real NotebookLM site to a phone or tablet. Google sign-in and
+  the persistent browser profile stay on Umbrel. Not affiliated with Google.
+releaseNotes: >-
+  Initial community-store package. Verify Google sign-in and mobile input on
+  the target Umbrel device before relying on it.
+developer: Independent community project
+website: https://notebooklm.google.com/
+dependencies: []
+repo: https://github.com/robertstarpoly-del/notebooklm-umbrel-browser
+support: https://github.com/robertstarpoly-del/notebooklm-umbrel-browser/issues
+port: 3000
+icon: https://raw.githubusercontent.com/robertstarpoly-del/notebooklm-umbrel-browser/main/notebooklm-umbrel-browser/assets/icon.svg
+gallery:
+  - https://raw.githubusercontent.com/robertstarpoly-del/notebooklm-umbrel-browser/main/notebooklm-umbrel-browser/assets/gallery-mobile.png
+path: ""
+submitter: robertstarpoly-del
+submission: https://github.com/robertstarpoly-del/notebooklm-umbrel-browser

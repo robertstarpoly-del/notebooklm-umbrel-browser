@@ -1,0 +1,28 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: notebooklm-umbrel-browser_web_1
+      APP_PORT: 3000
+
+  web:
+    image: ghcr.io/robertstarpoly-del/notebooklm-umbrel-browser:0.1.0
+    restart: unless-stopped
+    stop_grace_period: 30s
+    shm_size: "1gb"
+    environment:
+      PORT: 3000
+      BROWSER_DATA_DIR: /data
+      BROWSER_RESOLUTION: 1440x900
+      NOTEBOOKLM_URL: https://notebooklm.google.com/
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/_notebooklm/api/health').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
