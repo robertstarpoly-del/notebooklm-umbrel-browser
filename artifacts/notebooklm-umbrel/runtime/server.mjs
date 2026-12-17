@@ -23,6 +23,9 @@ const children = [];
 let primaryTabId = null;
 let activeTabId = null;
 let browserError = browserDisabled ? 'The remote browser runs in the Umbrel container.' : '';
+let startupStage = browserDisabled ? 'The remote browser runs in the Umbrel container.' : 'Starting display server...';
+let vncReady = false;
+let chromiumStartedAt = 0;
 let stopping = false;
 
 const app = express();
@@ -62,7 +65,7 @@ function validTargetId(value) {
 
 async function getTargets() {
   const response = await fetch(`${cdpBase}/json/list`, {
-    signal: AbortSignal.timeout(1500),
+    signal: AbortSignal.timeout(5000),
   });
   if (!response.ok) throw new Error(`Chromium returned ${response.status}`);
   const targets = await response.json();
@@ -120,16 +123,27 @@ async function sessionPayload() {
     } catch {
       // Keep the last tab selected through the app controls if the active title is unavailable.
     }
+    const vncFallbackReady = vncReady && chromiumStartedAt > 0 && Date.now() - chromiumStartedAt > 8000;
     return {
-      status: targets.length ? 'connected' : 'starting',
+      status: targets.length || vncFallbackReady ? 'connected' : 'starting',
       tabs: targets.map(toRemoteTab),
+      message: targets.length ? undefined : startupStage,
       csrfToken,
     };
-  } catch {
+  } catch (error) {
+    const vncFallbackReady = vncReady && chromiumStartedAt > 0 && Date.now() - chromiumStartedAt > 8000;
+    if (vncFallbackReady) {
+      return {
+        status: 'connected',
+        tabs: [],
+        csrfToken,
+      };
+    }
+    const detail = error instanceof Error ? error.message : 'Waiting for Chromium to start.';
     return {
       status: 'starting',
       tabs: [],
-      message: 'Waiting for Chromium to start.',
+      message: vncReady ? `Waiting for Chromium (${detail}).` : startupStage,
       csrfToken,
     };
   }
@@ -139,7 +153,7 @@ app.get('/_notebooklm/api/health', (_req, res) => {
   if (browserError) {
     return res.status(503).json({ status: 'error', browser: 'offline' });
   }
-  res.json({ status: 'ok', browser: 'starting' });
+  res.json({ status: 'ok', browser: vncReady ? 'running' : 'starting' });
 });
 
 app.get('/_notebooklm/api/session', async (_req, res) => {
@@ -310,6 +324,7 @@ async function startBrowserRuntime() {
   const { width, height } = getResolution();
   const display = ':99';
 
+  startupStage = 'Starting display server...';
   spawnChild('Xvfb', 'Xvfb', [
     display,
     '-screen', '0', `${width}x${height}x24`,
@@ -320,6 +335,7 @@ async function startBrowserRuntime() {
   });
   await waitForSocket('/tmp/.X11-unix/X99');
 
+  startupStage = 'Starting VNC server...';
   spawnChild('x11vnc', 'x11vnc', [
     '-display', display,
     '-forever',
@@ -334,11 +350,13 @@ async function startBrowserRuntime() {
   });
   await waitForTcp('127.0.0.1', 5900);
 
+  startupStage = 'Starting WebSocket proxy...';
   spawnChild('websockify', 'websockify', [
     '127.0.0.1:6080',
     '127.0.0.1:5900',
   ]);
   await waitForTcp('127.0.0.1', 6080);
+  vncReady = true;
 
   let notebookUrl;
   try {
@@ -353,6 +371,8 @@ async function startBrowserRuntime() {
     throw new Error('The browser must start on https://notebooklm.google.com/.');
   }
 
+  startupStage = 'Starting Chromium...';
+  chromiumStartedAt = Date.now();
   spawnChild('Chromium', process.env.CHROMIUM_BIN || 'chromium', [
     '--no-sandbox',
     '--disable-gpu',

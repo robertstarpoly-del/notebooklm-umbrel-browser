@@ -280,9 +280,9 @@ function App() {
               <div className="state-card">
                 <div className="state-icon"><Monitor size={21} /></div>
                 <h1>{status === 'starting' ? 'Waking up your browser' : 'Connecting to Chromium'}</h1>
-                <p>The remote screen will appear here as soon as the session is ready.</p>
-                <button className="primary-button" type="button" onClick={() => void reconnect()} disabled={rfbStatus === 'connecting'}>
-                  <RotateCw size={14} /> {rfbStatus === 'connecting' ? 'Connecting' : 'Try again'}
+                <p>{session?.message || 'The remote screen will appear here as soon as the session is ready.'}</p>
+                <button className="primary-button" type="button" onClick={() => void reconnect()}>
+                  <RotateCw size={14} /> {status === 'starting' ? 'Refresh status' : 'Try again'}
                 </button>
               </div>
             )}
