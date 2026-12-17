@@ -35,7 +35,7 @@ A personal Umbrel app that runs Chromium on the Umbrel machine and streams the r
 - The Umbrel app proxy is the only public path to the service; VNC and the Chromium debugging port stay on container loopback.
 - The app uses no additional account or password. App access relies on Umbrel authentication.
 - A public image or repository must not be published until the user approves that release step.
-- Keep Chromium's sandbox enabled; confirm it works on Umbrel before considering any relaxation or added container privileges.
+- Run Chromium with `--no-sandbox` inside the unprivileged non-root Docker container (approved by the user after Umbrel validation confirmed Umbrel's default container policy blocks Chromium's namespace sandbox with SIGTRAP).
 
 ## Product
 

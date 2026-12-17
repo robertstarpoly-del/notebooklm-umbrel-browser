@@ -367,6 +367,9 @@ async function startBrowserRuntime() {
   }
 
   spawnChild('Chromium', process.env.CHROMIUM_BIN || 'chromium', [
+    '--no-sandbox',
+    '--disable-gpu',
+    '--disable-dev-shm-usage',
     `--user-data-dir=${profileDir}`,
     '--remote-debugging-address=127.0.0.1',
     '--remote-debugging-port=9222',
@@ -380,7 +383,6 @@ async function startBrowserRuntime() {
       ...process.env,
       DISPLAY: display,
       HOME: dataDir,
-      CHROME_DEVEL_SANDBOX: process.env.CHROME_DEVEL_SANDBOX || '/usr/lib/chromium/chrome-sandbox',
     },
   });
 }
