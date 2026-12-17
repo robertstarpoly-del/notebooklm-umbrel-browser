@@ -10,6 +10,7 @@ A personal Umbrel app that runs Chromium on the Umbrel machine and streams the r
 - `PORT=3000 BASE_PATH=/ pnpm --filter @workspace/notebooklm-umbrel run build` — build the viewer.
 - `pnpm run typecheck` — full typecheck across all packages
 - `BROWSER_DATA_DIR=/data` — persistent Chromium profile location in the Umbrel container.
+- `BROWSER_RESOLUTION=412x915` — default portrait viewport so NotebookLM uses its mobile layout; can be overridden per install.
 - `NOTEBOOKLM_URL` — fixed to `https://notebooklm.google.com/`; the app intentionally has no address bar.
 
 ## Stack
@@ -53,6 +54,7 @@ A personal Umbrel app that runs Chromium on the Umbrel machine and streams the r
 ## Gotchas
 
 - The Replit preview cannot verify Google sign-in or remote input because it does not run the Umbrel container's Chromium/Xvfb stack.
+- On phones, the remote NotebookLM page fills the display; the floating controls button reveals tabs, keyboard, and reconnect controls.
 - The persistent browser profile contains sign-in cookies; protect Umbrel access and do not share its app-data directory.
 - Store metadata still contains placeholders and the image is not published; do not install or submit this package as a release yet.
 - The navigation restriction is a browser UI choice, not an outbound network firewall.

@@ -310,7 +310,7 @@ function waitForTcp(host, targetPort, timeoutMs = 8000) {
 }
 
 function getResolution() {
-  const value = process.env.BROWSER_RESOLUTION || '1440x900';
+  const value = process.env.BROWSER_RESOLUTION || '412x915';
   const match = /^([0-9]{3,4})x([0-9]{3,4})$/.exec(value);
   if (!match) return { width: 1440, height: 900 };
   return { width: Number(match[1]), height: Number(match[2]) };

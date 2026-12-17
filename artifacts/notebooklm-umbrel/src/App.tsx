@@ -7,6 +7,7 @@ import {
   Keyboard,
   LockKeyhole,
   Monitor,
+  MoreHorizontal,
   MousePointer2,
   RotateCw,
   X,
@@ -41,6 +42,7 @@ function App() {
   const [retryKey, setRetryKey] = useState(0);
   const [busyTab, setBusyTab] = useState<string | null>(null);
   const [actionError, setActionError] = useState('');
+  const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
 
   const refreshSession = useCallback(async (quiet = false) => {
     if (requestLock.current) return;
@@ -195,6 +197,50 @@ function App() {
       ? connected ? 'Remote screen live' : 'Opening remote screen'
       : status === 'starting' ? 'Starting on Umbrel' : 'Device offline';
 
+  const renderKeyboardPanel = (prefix: 'desktop' | 'mobile') => keyboardOpen && connected ? (
+    <div className="keyboard-panel">
+      <div className="keyboard-head"><span className="keyboard-title">Quick keys</span><ChevronRight size={14} /></div>
+      <div className="key-grid">
+        <button className="key-button" data-testid={`button-${prefix}-key-escape`} type="button" onClick={() => sendKey(0xff1b)}>Esc</button>
+        <button className="key-button" data-testid={`button-${prefix}-key-tab`} type="button" onClick={() => sendKey(0xff09)}>Tab</button>
+        <button className="key-button" data-testid={`button-${prefix}-key-enter`} type="button" onClick={() => sendKey(0xff0d)}>Enter</button>
+        <button className="key-button" data-testid={`button-${prefix}-key-backspace`} type="button" onClick={() => sendKey(0xff08)}>⌫</button>
+        <button className="key-button" data-testid={`button-${prefix}-key-left`} type="button" onClick={() => sendKey(0xff51)}>←</button>
+        <button className="key-button" data-testid={`button-${prefix}-key-up`} type="button" onClick={() => sendKey(0xff52)}>↑</button>
+        <button className="key-button" data-testid={`button-${prefix}-key-right`} type="button" onClick={() => sendKey(0xff53)}>→</button>
+        <button className="key-button" data-testid={`button-${prefix}-key-down`} type="button" onClick={() => sendKey(0xff54)}>↓</button>
+        <button className="key-button" data-testid={`button-${prefix}-key-space`} type="button" onClick={() => sendKey(0x20)}>Space</button>
+      </div>
+      <input
+        className="soft-input"
+        data-testid={`input-${prefix}-remote-text`}
+        aria-label="Type text to send to remote browser"
+        placeholder="Tap here to type…"
+        onKeyDown={handleSoftKey}
+        onChange={(event) => {
+          const value = event.currentTarget.value;
+          if (value && !composingText.current) {
+            sendText(value);
+            event.currentTarget.value = '';
+          }
+        }}
+        onCompositionStart={() => { composingText.current = true; }}
+        onCompositionEnd={(event) => {
+          composingText.current = false;
+          const value = event.currentTarget.value;
+          if (value) {
+            sendText(value);
+            event.currentTarget.value = '';
+          }
+        }}
+        autoComplete="off"
+        autoCapitalize="off"
+        spellCheck={false}
+        enterKeyHint="send"
+      />
+    </div>
+  ) : null;
+
   return (
     <main className="app-shell">
       <header className="topbar">
@@ -316,54 +362,13 @@ function App() {
               <div className="control-label">On-screen keyboard</div>
               <div className="control-hint">Send keys to remote browser</div>
             </div>
-            <button type="button" className={`icon-button ${keyboardOpen ? 'on' : ''}`} aria-label="Toggle on-screen keyboard" aria-pressed={keyboardOpen} disabled={!connected} onClick={() => setKeyboardOpen((open) => !open)}>
+            <button data-testid="button-desktop-keyboard" type="button" className={`icon-button ${keyboardOpen ? 'on' : ''}`} aria-label="Toggle on-screen keyboard" aria-pressed={keyboardOpen} disabled={!connected} onClick={() => setKeyboardOpen((open) => !open)}>
               <Keyboard size={17} />
             </button>
           </div>
-          {keyboardOpen && connected && (
-            <div className="keyboard-panel">
-              <div className="keyboard-head"><span className="keyboard-title">Quick keys</span><ChevronRight size={14} /></div>
-              <div className="key-grid">
-                <button className="key-button" type="button" onClick={() => sendKey(0xff1b)}>Esc</button>
-                <button className="key-button" type="button" onClick={() => sendKey(0xff09)}>Tab</button>
-                <button className="key-button" type="button" onClick={() => sendKey(0xff0d)}>Enter</button>
-                <button className="key-button" type="button" onClick={() => sendKey(0xff08)}>⌫</button>
-                <button className="key-button" type="button" onClick={() => sendKey(0xff51)}>←</button>
-                <button className="key-button" type="button" onClick={() => sendKey(0xff52)}>↑</button>
-                <button className="key-button" type="button" onClick={() => sendKey(0xff53)}>→</button>
-                <button className="key-button" type="button" onClick={() => sendKey(0xff54)}>↓</button>
-                <button className="key-button" type="button" onClick={() => sendKey(0x20)}>Space</button>
-              </div>
-              <input
-                className="soft-input"
-                aria-label="Type text to send to remote browser"
-                placeholder="Tap here to type…"
-                onKeyDown={handleSoftKey}
-                onChange={(event) => {
-                  const value = event.currentTarget.value;
-                  if (value && !composingText.current) {
-                    sendText(value);
-                    event.currentTarget.value = '';
-                  }
-                }}
-                onCompositionStart={() => { composingText.current = true; }}
-                onCompositionEnd={(event) => {
-                  composingText.current = false;
-                  const value = event.currentTarget.value;
-                  if (value) {
-                    sendText(value);
-                    event.currentTarget.value = '';
-                  }
-                }}
-                autoComplete="off"
-                autoCapitalize="off"
-                spellCheck={false}
-                enterKeyHint="send"
-              />
-            </div>
-          )}
+          {renderKeyboardPanel('desktop')}
           <div className="divider" />
-          <button type="button" className="control-row" style={{ border: 0, background: 'transparent', padding: 0, textAlign: 'left', cursor: previewOffline ? 'not-allowed' : 'pointer' }} disabled={Boolean(previewOffline)} onClick={() => void reconnect()}>
+          <button data-testid="button-desktop-reconnect" type="button" className="control-row" style={{ border: 0, background: 'transparent', padding: 0, textAlign: 'left', cursor: previewOffline ? 'not-allowed' : 'pointer' }} disabled={Boolean(previewOffline)} onClick={() => void reconnect()}>
             <div>
               <div className="control-label">Reconnect session</div>
               <div className="control-hint">Refresh the remote connection</div>
@@ -373,6 +378,109 @@ function App() {
           <div className="security-note"><LockKeyhole size={14} /><span>Your profile and sign-in remain on your Umbrel. This device stores no credentials.</span></div>
         </aside>
       </section>
+
+      <div className="mobile-controls">
+        {mobileControlsOpen && (
+          <section className="mobile-controls-panel" aria-label="Browser controls">
+            <div className="mobile-panel-heading">
+              <span className={`status-dot ${connected ? 'connected' : fetchError || status === 'offline' ? 'offline' : ''}`} />
+              <span className="mobile-status-text">{connected ? 'NotebookLM is live' : statusText}</span>
+              <button
+                data-testid="button-close-mobile-controls"
+                className="mobile-close-button"
+                type="button"
+                aria-label="Close browser controls"
+                onClick={() => setMobileControlsOpen(false)}
+              >
+                <X size={17} />
+              </button>
+            </div>
+            <div className="mobile-tabs" role="group" aria-label="Remote browser tabs">
+              {session?.tabs.length ? session.tabs.map((tab) => (
+                <div className={`mobile-tab ${tab.active ? 'active' : ''}`} key={tab.id}>
+                  <button
+                    data-testid={`button-mobile-tab-${tab.id}`}
+                    type="button"
+                    aria-pressed={tab.active}
+                    disabled={Boolean(busyTab)}
+                    onClick={() => {
+                      if (!tab.active) void runTabAction(tab, 'activate');
+                      setMobileControlsOpen(false);
+                    }}
+                  >
+                    <span>{tab.title || tab.url}</span>
+                  </button>
+                  {!tab.primary && (
+                    <button
+                      data-testid={`button-mobile-close-tab-${tab.id}`}
+                      className="mobile-tab-close"
+                      type="button"
+                      aria-label={`Close ${tab.title || 'tab'}`}
+                      disabled={Boolean(busyTab)}
+                      onClick={() => void runTabAction(tab, 'close')}
+                    >
+                      <X size={13} />
+                    </button>
+                  )}
+                </div>
+              )) : (
+                <span className="mobile-empty-tabs">{session?.message || 'Waiting for NotebookLM…'}</span>
+              )}
+            </div>
+            <div className="mobile-control-actions">
+              <button
+                data-testid="button-mobile-touch"
+                className={`mobile-action ${screenTouch ? 'active' : ''}`}
+                type="button"
+                aria-label="Toggle touch input"
+                aria-pressed={screenTouch}
+                disabled={!connected}
+                onClick={() => setScreenTouch((enabled) => !enabled)}
+              >
+                <MousePointer2 size={18} />
+                <span>Touch</span>
+              </button>
+              <button
+                data-testid="button-mobile-keyboard"
+                className={`mobile-action ${keyboardOpen ? 'active' : ''}`}
+                type="button"
+                aria-label="Toggle on-screen keyboard"
+                aria-pressed={keyboardOpen}
+                disabled={!connected}
+                onClick={() => setKeyboardOpen((open) => !open)}
+              >
+                <Keyboard size={18} />
+                <span>Keyboard</span>
+              </button>
+              <button
+                data-testid="button-mobile-reconnect"
+                className="mobile-action"
+                type="button"
+                aria-label="Reconnect remote browser"
+                disabled={Boolean(previewOffline)}
+                onClick={() => void reconnect()}
+              >
+                <RotateCw size={18} />
+                <span>Reconnect</span>
+              </button>
+            </div>
+            {renderKeyboardPanel('mobile')}
+            {actionError && <div className="mobile-action-error" role="alert">{actionError}</div>}
+            <div className="mobile-security-note"><LockKeyhole size={13} /><span>Your sign-in stays on Umbrel.</span></div>
+          </section>
+        )}
+        <button
+          data-testid="button-mobile-controls"
+          className={`mobile-controls-trigger ${mobileControlsOpen ? 'open' : ''}`}
+          type="button"
+          aria-label={mobileControlsOpen ? 'Close browser controls' : 'Open browser controls'}
+          aria-expanded={mobileControlsOpen}
+          onClick={() => setMobileControlsOpen((open) => !open)}
+        >
+          {mobileControlsOpen ? <X size={19} /> : <MoreHorizontal size={21} />}
+        </button>
+      </div>
+
       {actionError && <div className="toast-error" role="alert">{actionError}</div>}
     </main>
   );

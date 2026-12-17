@@ -97,23 +97,81 @@ button:focus-visible, input:focus-visible { outline: 3px solid hsl(var(--primary
 .bottomline { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; color: hsl(var(--muted-foreground)); font: 10px var(--app-font-mono); }
 .connection-label { display: flex; align-items: center; gap: 7px; }
 .toast-error { position: fixed; right: 20px; bottom: 20px; z-index: 10; padding: 12px 16px; border: 1px solid #e2b7b0; border-radius: 9px; color: #873b32; background: #fff5f2; font-size: 12px; box-shadow: 0 8px 30px #37251e15; }
+.mobile-controls { display: none; }
 
 @media (max-width: 780px) {
-  .app-shell { padding: 0 12px 14px; }
-  .topbar { height: 58px; }
-  .device-pill { font-size: 9px; gap: 7px; }
-  .workspace { display: flex; flex-direction: column; gap: 12px; padding-top: 10px; }
-  .screen-frame { min-height: 52dvh; margin-top: 9px; }
-  .tab-item { min-width: 126px; max-width: 190px; height: 39px; }
-  .tab { height: 37px; }
-  .side-panel { padding: 14px; gap: 14px; }
-  .side-head { display: flex; align-items: center; justify-content: space-between; }
-  .side-head .page-subtitle { max-width: 170px; text-align: right; }
-  .bottomline { margin-top: 9px; }
+  html, body, #root { width: 100%; height: 100%; min-height: 100%; overflow: hidden; }
+  body { overscroll-behavior: none; }
+  .app-shell { width: 100%; height: 100dvh; min-height: 0; max-width: none; padding: 0; overflow: hidden; }
+  .topbar, .tab-strip, .bottomline, .side-panel { display: none !important; }
+  .workspace { display: flex; flex: 1; min-height: 0; padding: 0; gap: 0; }
+  .browser-column { width: 100%; flex: 1; min-height: 0; }
+  .screen-frame { width: 100%; flex: 1; min-height: 0; margin: 0; border: 0; border-radius: 0; box-shadow: none; background: #fff; }
+  .remote-screen { overscroll-behavior: contain; }
+  .state-card { width: calc(100% - 32px); max-width: 440px; padding: 25px 22px; }
+  .screen-frame > .state-card { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+  .state-card h1 { font-size: clamp(18px, 5vw, 22px); }
+  .state-card p { font-size: 14px; }
+  .primary-button { min-height: 44px; padding: 12px 18px; font-size: 13px; }
+  .mobile-controls {
+    position: fixed;
+    z-index: 8;
+    right: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .mobile-controls-panel {
+    width: min(360px, calc(100vw - 24px));
+    max-height: min(58dvh, 500px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 14px;
+    border: 1px solid hsl(var(--border));
+    border-radius: 18px;
+    background: hsl(var(--card) / .97);
+    color: hsl(var(--foreground));
+    box-shadow: 0 16px 48px #20242130;
+    backdrop-filter: blur(16px);
+    pointer-events: auto;
+  }
+  .mobile-panel-heading { display: flex; align-items: center; gap: 9px; min-height: 30px; }
+  .mobile-status-text { flex: 1; overflow: hidden; color: hsl(var(--muted-foreground)); font: 11px var(--app-font-mono); text-overflow: ellipsis; white-space: nowrap; }
+  .mobile-close-button { display: grid; width: 32px; height: 32px; place-items: center; border: 1px solid hsl(var(--border)); border-radius: 50%; background: hsl(var(--card)); color: hsl(var(--foreground)); }
+  .mobile-tabs { display: flex; gap: 6px; overflow-x: auto; margin: 10px -2px; padding: 2px; scrollbar-width: none; }
+  .mobile-tabs::-webkit-scrollbar { display: none; }
+  .mobile-tab { display: flex; flex: 0 0 auto; align-items: center; max-width: 235px; border: 1px solid hsl(var(--border)); border-radius: 9px; background: #f8f5ef; }
+  .mobile-tab.active { border-color: #9ebeb0; background: #e3eee7; color: hsl(var(--primary)); }
+  .mobile-tab > button:first-child { min-width: 0; max-width: 210px; padding: 8px 10px; overflow: hidden; border: 0; background: transparent; color: inherit; font-size: 11px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+  .mobile-tab-close { display: grid; flex: 0 0 auto; width: 28px; height: 30px; place-items: center; border: 0; background: transparent; color: inherit; }
+  .mobile-empty-tabs { padding: 8px; color: hsl(var(--muted-foreground)); font: 11px var(--app-font-mono); }
+  .mobile-control-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .mobile-action { display: flex; min-height: 56px; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 1px solid hsl(var(--border)); border-radius: 11px; background: hsl(var(--card)); color: hsl(var(--foreground)); font-size: 10px; font-weight: 700; }
+  .mobile-action.active { border-color: #9ebeb0; background: #e3eee7; color: hsl(var(--primary)); }
+  .mobile-action:disabled { opacity: .4; }
+  .mobile-security-note { display: flex; align-items: center; gap: 7px; margin-top: 10px; color: hsl(var(--muted-foreground)); font-size: 10px; }
+  .mobile-action-error { margin-top: 9px; color: hsl(var(--destructive)); font-size: 11px; }
+  .mobile-controls-trigger {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border: 1px solid hsl(var(--border));
+    border-radius: 50%;
+    background: hsl(var(--card) / .94);
+    color: hsl(var(--foreground));
+    box-shadow: 0 4px 16px #20242124;
+    backdrop-filter: blur(12px);
+    pointer-events: auto;
+  }
+  .mobile-controls-trigger.open { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+  .toast-error { right: 12px; bottom: calc(70px + env(safe-area-inset-bottom)); left: 12px; }
 }
 @media (max-width: 390px) {
-  .brand { font-size: 12px; gap: 8px; }
-  .brand-mark { width: 28px; height: 28px; }
-  .device-pill span:last-child { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .screen-frame { min-height: 48dvh; }
+  .mobile-controls { right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); }
+  .mobile-controls-panel { width: calc(100vw - 20px); padding: 12px; }
+  .mobile-action { min-height: 52px; }
 }
